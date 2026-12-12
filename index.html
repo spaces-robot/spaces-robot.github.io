@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPACES: A Scalable Pipeline for Generalizable Cross-Embodiment Data Synthesis</title>
+  <meta name="description" content="SPACES converts in-the-wild monocular robot demonstrations into photorealistic videos and aligned actions for novel arms and dexterous hands. Xsyn: 2,400 hours across 10 embodiments." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/images/favicon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/images/favicon-32.png" />
+  <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- ============ 顶部导航（滚过首屏后出现） ============ -->
+  <nav class="nav" id="nav">
+    <a class="nav-brand" href="#top"><img class="nav-logo" src="assets/images/logo.png" alt="" />SPA<span>CES</span></a>
+    <div class="nav-links">
+      <a href="#abstract">Abstract</a>
+      <a href="#method">Method</a>
+      <a href="#dataset">Xsyn</a>
+      <a href="#real-world">Real World</a>
+      <a href="#simulation">Simulation</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+  </nav>
+
+  <!-- ============ 首屏：Demo 视频 ============ -->
+  <header class="hero" id="top">
+    <video class="hero-video" id="hero-video" autoplay muted loop playsinline></video>
+    <div class="hero-overlay"></div>
+    <div class="hero-scanline"></div>
+    <div class="hero-content">
+      <span class="hero-tag" id="hero-tag"></span>
+      <h1 class="hero-title"><img class="hero-logo" src="assets/images/logo.png" alt="" /><span id="hero-title"></span></h1>
+      <p class="hero-subtitle" id="hero-subtitle"></p>
+    </div>
+    <button class="hero-sound" id="hero-sound" aria-label="Toggle sound" title="Toggle sound">
+      <svg viewBox="0 0 24 24" class="ico-muted"><path d="M11 5 6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>
+      <svg viewBox="0 0 24 24" class="ico-sound"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+    </button>
+    <a class="scroll-hint" href="#paper">
+      <span>Scroll</span>
+      <i></i>
+    </a>
+  </header>
+
+  <main>
+    <!-- ============ 论文标题 / 作者 / 链接 ============ -->
+    <section class="section paper-head reveal" id="paper">
+      <h1 class="paper-title">
+        <span class="line"><span class="gradient-text">SPACES</span>: A Scalable Pipeline for Generalizable</span>
+        <span class="line">Cross-Embodiment Data Synthesis</span>
+      </h1>
+
+      <div class="authors">
+        <span>Anonymous Authors</span>
+      </div>
+      <div class="notes">Author names and affiliations are omitted for double-blind review.</div>
+
+      <div class="links">
+        <a class="btn disabled" href="#" aria-disabled="true" title="Coming soon">
+          <svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></svg>arXiv<em>soon</em>
+        </a>
+        <a class="btn disabled" href="#" aria-disabled="true" title="Coming soon">
+          <svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>Code<em>soon</em>
+        </a>
+        <a class="btn disabled" href="#" aria-disabled="true" title="Coming soon">
+          <svg viewBox="0 0 24 24"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Xsyn Dataset<em>soon</em>
+        </a>
+      </div>
+
+      <!-- Teaser 视频：路径、比例、封面、说明都在 config.js 的 teaser 里改 -->
+      <figure class="card figure teaser">
+        <div class="teaser-frame missing" id="teaser-frame">
+          <video class="teaser-video" id="teaser-video" muted loop playsinline controls preload="metadata"></video>
+          <div class="teaser-placeholder">
+            <span class="teaser-play">▶</span>
+            <span>Teaser video</span>
+            <code id="teaser-path"></code>
+          </div>
+        </div>
+        <figcaption id="teaser-caption"></figcaption>
+      </figure>
+    </section>
+
+    <!-- ============ Abstract ============ -->
+    <section class="section reveal" id="abstract">
+      <h2 class="section-title"><span class="idx">01</span>Abstract</h2>
+      <div class="card abstract">
+        <p>
+          Cross-embodiment learning has significantly advanced generalist manipulation policies, yet existing
+          approaches remain predominantly arm-centric, leaving end-effector transfer severely constrained.
+          We present <b>SPACES</b>, a scalable pipeline that converts monocular robot trajectories into
+          photorealistic demonstrations for novel target embodiments with distinct arms and end-effectors,
+          bridging visual and action gaps via 2D inpainting, 3D neural rendering, and embodiment-agnostic
+          kinematic alignment. Using SPACES, we construct <b>Xsyn</b>, a 2,400-hour synthetic dataset translating
+          parallel-jaw demonstrations to 10 dexterous-hand embodiments. Real-world experiments show that
+          mid-training on Xsyn boosts task success and out-of-distribution robustness across spatial layouts,
+          objects, backgrounds, lighting, and camera views. In simulation, co-training on <b>10% target and
+          90% SPACES data</b> nearly matches full target-data performance while enabling bidirectional transfer,
+          large-morphology adaptation, and whole-body control.
+        </p>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-num" data-count="2400" data-suffix=" h">0</div><div class="stat-label">Synthetic Data</div></div>
+        <div class="stat"><div class="stat-num" data-count="10">0</div><div class="stat-label">Dexterous-Hand Embodiments</div></div>
+        <div class="stat"><div class="stat-num" data-count="12.8" data-decimals="1" data-prefix="+" data-suffix="%">0</div><div class="stat-label">Avg. Success Gain from Mid-Training</div></div>
+        <div class="stat"><div class="stat-num" data-count="10" data-suffix="×">0</div><div class="stat-label">Less Target Data</div></div>
+      </div>
+    </section>
+
+    <!-- ============ Method ============ -->
+    <section class="section reveal" id="method">
+      <h2 class="section-title"><span class="idx">02</span>Method</h2>
+
+      <p class="lead">
+        Given a static third-person RGB video with known intrinsics, the synchronized source joint trajectory,
+        and the URDF/MJCF of both robots, SPACES synthesizes a photorealistic video of the target embodiment
+        performing the same task in the original scene, paired with an aligned target trajectory.
+        A <b>vision track</b> decomposes the scene and self-calibrates the camera, an <b>action track</b>
+        retargets functional contacts, and <b>neural rendering</b> composites the target robot back into the scene.
+      </p>
+
+      <figure class="card figure">
+        <!-- 透明背景：Chrome/Edge/Firefox 用 VP9 alpha WebM；Safari/iOS 不支持 WebM 透明，改用压在卡片底色上的 MP4 -->
+        <video class="figure-video" id="pipeline-video" poster="assets/images/pipeline_poster.jpg"
+               data-webm="assets/videos/pipeline/pipeline.webm" data-mp4="assets/videos/pipeline/pipeline.mp4"
+               autoplay muted loop playsinline preload="auto" aria-label="Overview of the SPACES pipeline"></video>
+      </figure>
+
+      <div class="steps four">
+        <div class="card step">
+          <div class="step-no">1</div>
+          <h3>Scene Decomposition</h3>
+          <p>
+            All camera and proprioception streams are resampled onto one master clock. The source robot is
+            segmented with SAM3 using multi-anchor promptable tracking (union of masks from 3 anchor frames),
+            and ProPainter inpaints a clean, temporally coherent background plate.
+          </p>
+        </div>
+        <div class="card step">
+          <div class="step-no">2</div>
+          <h3>Markerless Self-Calibration</h3>
+          <p>
+            The known source robot is its own calibration target. A single static camera extrinsic is fit by
+            matching projected URDF silhouettes to the masks with a precision-style IoU that ignores mask
+            contamination (rail, operator), optimized by coarse-to-fine multi-seed CMA-ES.
+          </p>
+        </div>
+        <div class="card step">
+          <div class="step-no">3</div>
+          <h3>Functional Action Retargeting</h3>
+          <p>
+            Contact points and normals form an embodiment-invariant oriented point cloud. A correspondence-modulated
+            directional Chamfer distance, restricted to semantic contact groups, aligns gripper pads to fingers,
+            with collision, joint-limit and end-effector pose terms.
+          </p>
+        </div>
+        <div class="card step">
+          <div class="step-no">4</div>
+          <h3>Neural Rendering</h3>
+          <p>
+            Each target robot is reconstructed once as a link-bound 2D Gaussian Splatting asset from a
+            10-minute video, articulated by the retargeted joints, luminance-harmonized, and alpha-composited
+            onto the inpainted background.
+          </p>
+        </div>
+      </div>
+
+      <h3 class="sub-title">Comparison with Prior Synthesis Pipelines</h3>
+      <div class="card tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr><th>Method</th><th>Direction</th><th>Input</th><th>Cross-Arm / Cross-EE</th><th>Photorealistic</th><th>Scalable</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>OXE-AugE</td><td>R2R</td><td>RGB</td><td><i class="ok">✓</i> / <i class="no">✗</i></td><td><i class="no">✗</i></td><td><i class="ok">✓</i></td></tr>
+            <tr><td>Ego2Robot</td><td>H2R</td><td>RGB(-D)</td><td><i class="ok">✓</i> / <i class="no">✗</i></td><td><i class="no">✗</i></td><td><i class="ok">✓</i></td></tr>
+            <tr><td>Phantom</td><td>H2R</td><td>RGB-D</td><td><i class="ok">✓</i> / <i class="no">✗</i></td><td><i class="no">✗</i></td><td><i class="ok">✓</i></td></tr>
+            <tr><td>RoboWheel</td><td>H2R</td><td>RGB</td><td><i class="ok">✓</i> / <i class="ok">✓</i></td><td><i class="no">✗</i></td><td><i class="ok">✓</i></td></tr>
+            <tr><td>CEI</td><td>R2R</td><td>Point Cloud</td><td><i class="ok">✓</i> / <i class="ok">✓</i></td><td><i class="no">✗</i></td><td><i class="no">✗</i></td></tr>
+            <tr class="ours"><td>SPACES (Ours)</td><td>R2R</td><td>RGB</td><td><i class="ok">✓</i> / <i class="ok">✓</i></td><td><i class="ok">✓</i></td><td><i class="ok">✓</i></td></tr>
+          </tbody>
+        </table>
+        <p class="tbl-note">H2R / R2R: human-to-robot / robot-to-robot. Scalable: automated, without per-scene modeling.</p>
+      </div>
+
+      <h3 class="sub-title">Scalable Orchestration</h3>
+      <div class="card side-card orchestration" id="scaling-demo">
+        <p>
+          The four modules communicate only through standardized artifacts on a shared filesystem.
+          <b>Stage</b> mode runs each module over the whole batch before starting the next;
+          <b>Stream</b> mode pipelines per-episode segmentation, inpainting, alignment and rendering so that
+          different GPUs work on different stages at the same time, with persistent workers keeping models in GPU memory.
+          The same code scales from one GPU to multi-node clusters.
+        </p>
+
+        <div class="sd-controls">
+          <div class="sd-group" role="group" aria-label="Orchestration mode">
+            <span>Mode</span>
+            <button data-mode="stream">Stream</button>
+            <button data-mode="stage">Stage</button>
+          </div>
+          <div class="sd-group" role="group" aria-label="Number of GPUs">
+            <span>H200 GPUs</span>
+            <button data-gpus="1">1</button>
+            <button data-gpus="4">4</button>
+            <button data-gpus="16">16</button>
+            <button data-gpus="64">64</button>
+          </div>
+          <button class="sd-auto" id="sd-auto" title="Cycle through settings">▶ Auto tour</button>
+        </div>
+
+        <div class="sd-board">
+          <div class="sd-io">
+            <div class="sd-io-title">DROID input</div>
+            <div class="sd-stack" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="sd-io-num" id="sd-in">0</div>
+            <small>episodes taken</small>
+          </div>
+          <div class="sd-flow" aria-hidden="true"><span></span></div>
+          <div class="sd-gpus-wrap">
+            <div class="sd-gpus" id="sd-gpus"></div>
+            <div class="sd-gpus-label" id="sd-gpus-label"></div>
+          </div>
+          <div class="sd-flow" aria-hidden="true"><span></span></div>
+          <div class="sd-io">
+            <div class="sd-io-title">Xsyn output</div>
+            <div class="sd-out" id="sd-out" aria-hidden="true"></div>
+            <div class="sd-io-num" id="sd-outn">0</div>
+            <small>episodes synthesized</small>
+          </div>
+        </div>
+
+        <div class="sd-legend">
+          <span><i style="--c:#8b5cf6"></i>Segmentation</span>
+          <span><i style="--c:#d946ef"></i>Inpainting</span>
+          <span><i style="--c:#22d3ee"></i>Alignment</span>
+          <span><i style="--c:#f59e0b"></i>Rendering</span>
+        </div>
+
+        <div class="sd-metrics">
+          <div><b id="sd-ratio">–</b><span>runtime / data duration</span></div>
+          <div><b id="sd-speed">–</b><span id="sd-speed-label">vs. real time</span></div>
+          <div><b id="sd-clock">00:00:00</b><span>wall-clock time</span></div>
+          <div><b id="sd-data">00:00:00</b><span>demonstrations generated</span></div>
+        </div>
+
+        <table class="tbl compact sd-table">
+          <thead><tr><th>Mode</th><th>1 GPU</th><th>4 GPUs</th><th>16 GPUs</th><th>64 GPUs</th></tr></thead>
+          <tbody>
+            <tr><td>Stage</td><td data-mode="stage" data-gpus="1">12.31×</td><td data-mode="stage" data-gpus="4">3.41×</td><td data-mode="stage" data-gpus="16">0.91×</td><td data-mode="stage" data-gpus="64">0.36×</td></tr>
+            <tr><td>Stream</td><td>–</td><td data-mode="stream" data-gpus="4">2.63×</td><td data-mode="stream" data-gpus="16"><b>0.60×</b></td><td data-mode="stream" data-gpus="64"><b>0.27×</b></td></tr>
+          </tbody>
+        </table>
+        <p class="tbl-note">Runtime / data duration; below 1× is faster than real time. Click a cell to switch.</p>
+      </div>
+    </section>
+
+    <!-- ============ Xsyn Dataset ============ -->
+    <section class="section reveal" id="dataset">
+      <h2 class="section-title"><span class="idx">03</span>Xsyn Dataset</h2>
+      <p class="lead">
+        Applying SPACES to successful DROID episodes (Franka arm with a Robotiq parallel-jaw gripper) yields
+        <b>Xsyn</b>: each demonstration is converted into photorealistic videos and contact-consistent actions for
+        <b>2 arms × 5 dexterous hands</b>. After automated filtering of calibration, contact and kinematic failures,
+        73% of the data is retained, giving ~400,000 episodes and 2,400 hours.
+      </p>
+
+      <div class="chips">
+        <span class="chip-label">Arms</span>
+        <span class="chip">FR3</span><span class="chip">UR7e</span>
+        <span class="chip-label">Hands</span>
+        <span class="chip">XHand</span><span class="chip">LEAPHand</span><span class="chip">RY-H1</span>
+        <span class="chip">InspireHand</span><span class="chip">WUJIHand</span>
+      </div>
+
+      <!-- Robot Gaussian assets：10 个本体的渲染视频（由 config.js 生成） -->
+      <div id="matrix-gaussian"></div>
+
+      <!-- 数据集统计动画（assets/js/dataset-stats.js） -->
+      <div class="card ds-card" id="dataset-stats">
+        <div class="ds-head">
+          <h3>Dataset Statistics</h3>
+          <button class="tool-btn" id="ds-replay">↺ Replay</button>
+        </div>
+        <div class="ds-body">
+          <div class="ds-donut-wrap">
+            <svg class="ds-donut" id="ds-donut" viewBox="0 0 400 400" role="img" aria-label="Xsyn hours per embodiment"></svg>
+            <div class="ds-center" id="ds-center">
+              <div class="ds-center-num" id="ds-center-num">~2,400 h</div>
+              <div class="ds-center-label" id="ds-center-label">Synthetic Data</div>
+              <div class="ds-center-sub" id="ds-center-sub">10 embodiments</div>
+            </div>
+          </div>
+          <div class="ds-bars" id="ds-bars"></div>
+        </div>
+        <div class="ds-foot">
+          <div class="ds-kpi"><b data-ds-count="400" data-prefix="~" data-suffix="K">0</b><span>episodes</span></div>
+          <div class="ds-kpi"><b data-ds-count="73" data-suffix="%">0</b><span>retained after filtering</span></div>
+          <div class="ds-kpi"><b data-ds-count="1293.9" data-decimals="1" data-suffix=" h">0</b><span>FR3 (5 hands)</span></div>
+          <div class="ds-kpi"><b data-ds-count="1081.4" data-decimals="1" data-suffix=" h">0</b><span>UR7e (5 hands)</span></div>
+        </div>
+        <p class="tbl-note">
+          Inner ring: robot arm. Outer ring: arm–hand embodiment. Hover a segment or bar for details.
+          FR3 setups retain more data than UR7e for the same hand (e.g. 84.8% vs. 55.5% with LEAPHand),
+          since the DROID source is also a Franka arm.
+        </p>
+      </div>
+
+      <div id="matrix-xsyn"></div>
+    </section>
+
+    <!-- ============ Real-World Results ============ -->
+    <section class="section reveal" id="real-world">
+      <h2 class="section-title"><span class="idx">04</span>Real-World Mid-Training</h2>
+      <p class="lead">
+        We mid-train π<sub>0.5</sub> and GR00T N1.7 on 100 hours of the matching Xsyn split, then fine-tune on 200
+        real demonstrations. Eight tasks on four dexterous-hand embodiments are evaluated along five
+        generalization axes, 10 trials per setting.
+      </p>
+
+      <div class="highlights">
+        <div class="hl"><div class="hl-num">55.8% <span>→</span> 70.3%</div><div class="hl-label">π<sub>0.5</sub> mean success over 8 tasks</div></div>
+        <div class="hl"><div class="hl-num">46.3% <span>→</span> 57.3%</div><div class="hl-label">GR00T N1.7 mean success over 8 tasks</div></div>
+        <div class="hl"><div class="hl-num">15 / 16</div><div class="hl-label">task–model pairs improved by mid-training</div></div>
+      </div>
+
+      <div id="matrix-real"></div>
+
+      <h3 class="sub-title">Success Rate Before → After Mid-Training</h3>
+      <div class="card tbl-wrap">
+        <table class="tbl results" id="table-midtrain">
+          <thead>
+            <tr><th>Embodiment</th><th>Task</th><th>Model</th><th>Spatial</th><th>Object</th><th>Lighting</th><th>Background</th><th>Camera View</th><th>Average</th></tr>
+          </thead>
+          <tbody><!-- 由 main.js 根据 MIDTRAIN_TABLE 生成 --></tbody>
+        </table>
+        <p class="tbl-note">Each cell: w/o → w/ mid-training. Improvements are highlighted in green.</p>
+      </div>
+
+      <h3 class="sub-title">Ablations</h3>
+        <div class="card tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr><th rowspan="2">Axis</th><th colspan="2">Pipeline</th><th class="ref">Ref.</th><th colspan="2">Embodiment Mix</th></tr>
+              <tr><th>DROID</th><th>Xsyn-Sim</th><th class="ref">1-Target</th><th>5-Emb.</th><th>10-Emb.</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Spatial</td><td>0%</td><td>20%</td><td class="ref"><b>70%</b></td><td>10%</td><td>10%</td></tr>
+              <tr><td>Object</td><td>0%</td><td>30%</td><td class="ref"><b>80%</b></td><td>30%</td><td>10%</td></tr>
+              <tr><td>Lighting</td><td>0%</td><td>30%</td><td class="ref"><b>80%</b></td><td>20%</td><td>20%</td></tr>
+              <tr><td>Background</td><td>0%</td><td>50%</td><td class="ref"><b>70%</b></td><td>10%</td><td>20%</td></tr>
+              <tr><td>Camera View</td><td>0%</td><td>0%</td><td class="ref"><b>20%</b></td><td>0%</td><td>0%</td></tr>
+              <tr class="avg"><td>Average</td><td>0%</td><td>26%</td><td class="ref"><b>64%</b></td><td>14%</td><td>12%</td></tr>
+            </tbody>
+          </table>
+          <p class="tbl-note">
+            π<sub>0.5</sub> on Table Organization, fixed 100 h budget. Raw DROID pooling fails completely; replacing 2DGS
+            with a mesh renderer (Xsyn-Sim) recovers only 26%. Diluting target-embodiment data with other
+            embodiments hurts under a fixed budget.
+          </p>
+        </div>
+
+      <!-- Data volume 动画（assets/js/charts.js） -->
+      <div class="card chart-card" id="chart-data-volume">
+        <div class="chart-head">
+          <h3>Data Volume</h3>
+          <button class="tool-btn chart-replay">↺ Replay</button>
+        </div>
+        <div class="dv-legend">
+          <span data-k="0"><i style="background:#3d2f6e"></i>π<sub>0.5</sub> (Base)</span>
+          <span data-k="1"><i style="background:#5b45a8"></i>MT-30h</span>
+          <span data-k="2"><i style="background:#8b5cf6"></i>MT-60h</span>
+          <span data-k="3"><i style="background:#c4b5fd"></i>MT-100h</span>
+          <span data-k="trend"><i class="line" style="background:#22d3ee"></i>Trend</span>
+        </div>
+        <div class="dv-grid"></div>
+        <p class="tbl-note">
+          π<sub>0.5</sub> on Table Organization (UR7e-XHand), success rate (%) per generalization axis.
+          Going from 30 h to 100 h of mid-training data improves spatial, lighting, background and camera-view
+          generalization; object generalization stays flat.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ Simulation Results ============ -->
+    <section class="section reveal" id="simulation">
+      <h2 class="section-title"><span class="idx">05</span>Simulation Post-Training</h2>
+      <p class="lead">
+        In MuJoCo, π<sub>0.5</sub> is co-trained on N target demonstrations plus 200 − N SPACES episodes on Cube in
+        Bowl, Can on Plate and Stack Cubes, across four transfer pairs and two large-morphology targets
+        (3 seeds × 50 randomized layouts).
+      </p>
+
+      <div class="highlights">
+        <div class="hl"><div class="hl-num">20.4%</div><div class="hl-label">zero target data: SPACES-only beats 50 target demos</div></div>
+        <div class="hl"><div class="hl-num">4.9% <span>→</span> 38.2%</div><div class="hl-label">20 target + 180 SPACES vs. 38.8% with 200 target</div></div>
+        <div class="hl"><div class="hl-num">+15.3%</div><div class="hl-label">over the 200-target baseline for hand → gripper transfer</div></div>
+      </div>
+
+      <!-- Target data budget 动画（assets/js/charts.js + assets/data/target_budget.js） -->
+      <div class="card chart-card" id="chart-target-budget">
+        <div class="chart-head">
+          <h3>Target Data Budget</h3>
+          <button class="tool-btn chart-replay">↺ Replay</button>
+        </div>
+        <div class="tb-legend">
+          <span data-s="target"><i style="background:#94a3b8"></i>N target only</span>
+          <span data-s="cotrain"><i style="background:#c084fc"></i>N target + (200 − N) SPACES</span>
+          <span data-s="zero"><i class="dash" style="--c:#22d3ee"></i>200 SPACES only (zero target)</span>
+        </div>
+        <div class="tb-callout" id="tb-callout"></div>
+        <div class="tb-pairs" id="tb-pairs"></div>
+        <div class="tb-grid"></div>
+        <div class="tb-tip" aria-hidden="true"></div>
+        <p class="tbl-note">
+          Success rate (%) vs. number of target episodes N (log scale). Bold curves: mean over the four transfer pairs;
+          faint curves: individual pairs (FR3-Robotiq ↔ UR7e-XHand, xArm7-Dex3-1 ↔ UR7e-XHand). Hover for values.
+        </p>
+      </div>
+
+      <div id="matrix-sim"></div>
+
+      <div class="card tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Episodes</th><th>Cube in Bowl</th><th>Can on Plate</th><th>Stack Cubes</th></tr></thead>
+            <tbody>
+              <tr class="group"><td colspan="4">FR3-Robotiq → Unitree H1-2-InspireHand</td></tr>
+              <tr><td>200 target</td><td>16.7<small>±9.0</small></td><td><b>19.3</b><small>±1.2</small></td><td><b>12.0</b><small>±2.0</small></td></tr>
+              <tr><td>20 target + 180 SPACES</td><td><b>17.3</b><small>±2.3</small></td><td>14.7<small>±1.2</small></td><td>8.0<small>±2.0</small></td></tr>
+              <tr class="group"><td colspan="4">FR3-Robotiq → TidyBot-LEAPHand (mobile base)</td></tr>
+              <tr><td>200 target</td><td><b>62.0</b><small>±3.5</small></td><td>50.7<small>±9.9</small></td><td>24.7<small>±6.1</small></td></tr>
+              <tr><td>20 target + 180 SPACES</td><td>56.3<small>±1.2</small></td><td><b>52.1</b><small>±7.0</small></td><td><b>27.3</b><small>±6.4</small></td></tr>
+            </tbody>
+          </table>
+          <p class="tbl-note">
+            Success rate (%). With 10× less target data, SPACES recovers 83% of the 200-target result on the humanoid
+            (13.3% vs. 16.0%) and matches it on TidyBot (45.2% vs. 45.8%), including whole-body control.
+          </p>
+        </div>
+    </section>
+
+    <!-- ============ Limitations ============ -->
+    <section class="section reveal" id="limitations">
+      <h2 class="section-title"><span class="idx">06</span>Limitations</h2>
+      <div class="steps">
+        <div class="card step">
+          <h3>Physical alignment</h3>
+          <p>Retargeting aligns contact geometry but not forces, compliance or friction, which can fail in contact-rich tasks.</p>
+        </div>
+        <div class="card step">
+          <h3>Depth-consistent rendering</h3>
+          <p>Foreground–background occlusion is not strictly guaranteed; depth-aware compositing could fix this.</p>
+        </div>
+        <div class="card step">
+          <h3>Static viewpoints</h3>
+          <p>Inpainting assumes a static background plate, so wrist-mounted cameras are not yet supported.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BibTeX ============ -->
+    <section class="section reveal" id="bibtex">
+      <h2 class="section-title"><span class="idx">07</span>BibTeX</h2>
+      <div class="card code-card">
+        <button class="copy-btn" id="copy-bib">Copy</button>
+        <pre><code id="bib-code">@misc{spaces2026,
+  title   = {SPACES: A Scalable Pipeline for Generalizable Cross-Embodiment Data Synthesis},
+  author  = {Anonymous},
+  year    = {2026}
+}</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>SPACES · Anonymous submission</p>
+  </footer>
+
+  <!-- 视频放大查看 -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightbox-close" aria-label="Close">×</button>
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+    <video id="lightbox-video" controls autoplay loop playsinline></video>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/scaling-demo.js"></script>
+  <script src="assets/js/dataset-stats.js"></script>
+  <script src="assets/data/target_budget.js"></script>
+  <script src="assets/js/charts.js"></script>
+</body>
+</html>
